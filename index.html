@@ -1,34 +1,162 @@
 <!doctype html>
 <html lang="uk">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>Ваш відгук — Bianchi Monitoring</title>
-  <style>
-    body { margin: 0; padding: 2rem; background: #1a0f07; color: #f5e6d3; font: 18px/1.6 system-ui, sans-serif; }
-    main { max-width: 36rem; margin: 12vh auto; }
-    a { color: #e8c48a; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bianchi · Відгуки та звернення</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#18332a;background:#eff4ef}
+*{box-sizing:border-box}body{margin:0;padding:18px}
+main{max-width:500px;margin:5vh auto;padding:24px;background:#fff;border:1px solid #d6e3da;border-radius:22px}
+.brand{letter-spacing:.14em;font-weight:800;color:#236649;font-size:.85rem}
+h1{font-size:1.7rem;margin:.6rem 0}p{line-height:1.45}
+button,a,input,select,textarea{font:inherit}
+a.button,button{display:block;width:100%;padding:.85em;text-align:left;background:#236649;color:white;border:1px solid #236649;border-radius:12px;margin:9px 0;text-decoration:none;cursor:pointer}
+button.secondary{background:white;color:#236649}
+label{display:block;font-weight:650;margin:14px 0}
+input,select,textarea{width:100%;margin-top:5px;border:1px solid #789488;border-radius:8px;padding:10px;color:inherit;background:white}
+.note{background:#edf4ef;padding:11px;border-radius:9px;color:#284638}
+.notice{background:#fff4d9;color:#533908;padding:10px;border-radius:9px}
+[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #008663;outline-offset:2px}
+.dialog{background:#dbece0;border-radius:14px 14px 14px 4px;padding:12px;font-weight:700}.selection{background:#236649;color:white;border-radius:14px 14px 4px 14px;padding:11px;margin-left:15px}.links button{margin:10px 0}.next-prompt{padding:10px 0}.badge{font-size:.875rem}.btn-inline{min-height:44px}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Ваш відгук ☕</h1>
-    <p>Відкриваємо форму відгуку…</p>
-    <p><a id="continue" hidden rel="noreferrer">Якщо форма не відкрилася, натисніть тут</a></p>
-    <noscript><p>Увімкніть JavaScript і відкрийте QR-код ще раз, щоб зберегти номер апарата.</p></noscript>
-  </main>
-  <script>
-    (function () {
-      'use strict';
-      // Fixed destination: query parameters cannot select another host or path.
-      // Preserve the original query, including source and its leading zeroes.
-      var destination = 'https://bianchi-monitor.duckdns.org/review/' + window.location.search;
-      var link = document.getElementById('continue');
-      link.href = destination;
-      link.hidden = false;
-      window.location.replace(destination);
-    })();
-  </script>
+<main>
+<p class="brand">BIANCHI PROFESSIONAL</p>
+<p id="machine-label" class="note" hidden></p>
+<section id="home">
+<h1>Чим можемо допомогти?</h1>
+<p>Поділіться враженням або повідомте про проблему.</p>
+<a id="review" class="button" href="https://bianchi-monitor.duckdns.org/review/" rel="noreferrer">Залишити відгук</a>
+<button id="open-request" type="button" class="secondary">Залишити звернення</button>
+<noscript><p>Щоб передати номер апарата з QR і відкрити звернення, увімкніть JavaScript та відскануйте код ще раз.</p></noscript>
+</section>
+<section id="request" hidden>
+<button id="back-home" type="button" class="secondary">Назад до вибору</button>
+<h1 id="request-title" tabindex="-1">Нове звернення</h1>
+<p class="notice">Попередній перегляд · звернення не надсилається</p>
+<form id="case">
+<label id="machine-field">Номер апарата
+<input id="machine" required inputmode="numeric" pattern="[0-9]{1,16}" maxlength="16"></label>
+<p class="dialog" id="question">Вітаю! Що сталося?</p>
+<div id="choices" role="group" aria-labelledby="question"></div>
+<select id="kind" required hidden>
+<option value="">Оберіть варіант</option>
+<option value="drink">Не отримав напій або отримав не повністю</option>
+<option value="change">Не отримав решту</option>
+<option value="quality">Проблема зі смаком або якістю</option>
+<option value="fault">Апарат не працює</option>
+<option value="other">Інше питання</option></select>
+<div id="fields"></div>
+<label id="phone-label" hidden>Номер для відповіді у Viber (у тесті: +380000000000)
+<input id="contact" required type="tel" autocomplete="off" pattern="[+]?[0-9]{9,15}" maxlength="20"></label>
+<button type="submit" id="submit-case" hidden>Перевірити тестове звернення</button>
+<p id="result" class="note" hidden role="status"></p>
+</form></section>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const review = 'https://bianchi-monitor.duckdns.org/review/';
+$('review').href = review + window.location.search;
+const source = new URLSearchParams(window.location.search).get('source') || '';
+if (/^[0-9]{1,16}$/.test(source)) {
+ $('machine').value = source;
+ $('machine-label').textContent = 'Апарат №' + source;
+ $('machine-label').hidden = false;
+ $('machine-field').hidden = true;
+}
+$('open-request').onclick = () => { $('home').hidden = true; $('request').hidden = false; $('request-title').focus(); };
+$('back-home').onclick = () => { $('request').hidden = true; $('home').hidden = false; $('open-request').focus(); };
+const pay = ['Купюрами','Монетами','Купюрами й монетами','Через червону наліпку','Карткою через термінал'];
+const flag = ['Так','Ні'];
+const drink = () => field('Який напій обрали?');
+const when = () => field('Коли це сталося (дата й приблизний час)?');
+const amount = caption => field(caption,'number');
+function field(caption,type='text',choices) {
+ const label = document.createElement('label');
+ label.textContent = caption;
+ const input = document.createElement(choices ? 'select' : 'input');
+ if (choices) {
+   const blank = new Option('Оберіть варіант','');
+   input.add(blank);
+   for(const choice of choices) input.add(new Option(choice,choice));
+ } else {
+   input.type = type;
+   if (type === 'number') { input.min = '0'; input.step = '0.01'; }
+   else input.maxLength = 200;
+ }
+ input.required = true;
+ label.append(input);
+ return label;
+}
+const payment = () => field('Як оплатили?','',pay);
+const nearby = () => field('Ви зараз біля апарата?','',flag);
+const faultMoney = () => {
+ const label = field('Ви втратили гроші?','',flag);
+ const follow = document.createElement('div');
+ label.lastChild.onchange = e => { follow.replaceChildren(...(e.target.value === 'Так' ? [payment(),amount('Скільки грошей внесли або списало?'),when(),field('Що сталося з коштами?')] : [])); };
+ const group=document.createElement('div');
+ group.append(label,follow);
+ return group;
+};
+const flows = {
+ drink: () => [field('Що саме сталося?','',['Стакан не випав','Порожній стакан','Напою замало','Інше']),drink(),payment(),amount('Скільки сплатили?'),when(),nearby()],
+ change: () => [drink(),amount('Скільки готівки внесли?'),amount('Скільки решти фактично отримали? Якщо зовсім ні, введіть 0.'),when()],
+ quality: () => [field('Що не так?','',['Смак','Температура','Не той напій','Інше']),drink(),payment(),amount('Скільки сплатили?'),when()],
+ fault: () => [field('Що не працює?'),faultMoney()],
+ other: () => [field('Опишіть ваше запитання або пропозицію.')]
+};
+const kind = $('kind'), options = $('choices'), fields = $('fields');
+function makeButton(label,action,alt=false) {
+ const b = document.createElement('button');
+ b.type='button'; b.textContent=label; b.className=alt ? 'secondary' : '';
+ b.onclick=action;
+ return b;
+}
+function start() {
+ options.hidden = false; fields.replaceChildren(); kind.value = '';
+ $('phone-label').hidden = true; $('submit-case').hidden = true;
+ $('result').hidden = true;
+}
+for (const option of [...kind.options].slice(1)) {
+ options.append(makeButton(option.textContent, () => {
+   kind.value = option.value; options.hidden = true;
+   const steps = flows[option.value]();
+   const bubble = document.createElement('p');bubble.className='selection';bubble.textContent=option.textContent;
+   const trail=document.createElement('div');
+   const active=document.createElement('div');
+   fields.replaceChildren(bubble,trail,active,makeButton('Змінити тему',start,true));
+   function step(index) {
+      active.replaceChildren();
+      if (index === steps.length) {
+         $('phone-label').hidden = false; $('submit-case').hidden = false;
+         return;
+      }
+      const part = steps[index];
+      active.append(part,makeButton('Далі', () => {
+        const inputs=[...part.querySelectorAll('input,select,textarea')];
+        if (!inputs.every(i=>i.reportValidity())) return;
+        const answer=document.createElement('p');
+        answer.className='note';
+        answer.textContent=inputs.map(i=>i.value).filter(Boolean).join(' · ');
+        trail.append(answer);
+        step(index+1);
+      }));
+   }
+   step(0);
+ },true));
+}
+$('back-home').addEventListener('click',start);
+$('case').onsubmit = e => {
+ e.preventDefault();
+ $('result').textContent = 'Тестові поля заповнено. Звернення не надіслано.';
+ $('result').hidden = false;
+};
+})();
+</script>
 </body>
 </html>
