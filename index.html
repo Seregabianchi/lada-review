@@ -6,20 +6,23 @@
 <meta name="referrer" content="no-referrer">
 <title>Bianchi · Відгуки та звернення</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#18332a;background:#eff4ef}
-*{box-sizing:border-box}body{margin:0;padding:18px}
-main{max-width:500px;margin:5vh auto;padding:24px;background:#fff;border:1px solid #d6e3da;border-radius:22px}
-.brand{letter-spacing:.14em;font-weight:800;color:#236649;font-size:.85rem}
-h1{font-size:1.7rem;margin:.6rem 0}p{line-height:1.45}
+:root{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#f5e6d3;background:#1a0f07}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px 18px;
+background-color:#1a0f07;background-image:radial-gradient(ellipse at 20% 50%,rgba(139,69,19,.15),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(101,67,33,.2),transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(160,82,45,.1),transparent 50%),repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.008) 2px,rgba(255,255,255,.008) 4px),repeating-linear-gradient(90deg,transparent,transparent 2px,rgba(255,255,255,.005) 2px,rgba(255,255,255,.005) 4px),url('https://bianchi-monitor.duckdns.org/assets/review-coffee-pattern.svg');background-size:100% 100%,100% 100%,100% 100%,4px 4px,4px 4px,200px 200px}
+main{width:100%;max-width:480px;margin:auto;padding:35px 28px;background:linear-gradient(145deg,rgba(45,25,12,.75),rgba(30,15,5,.8),rgba(45,25,12,.75));border:1px solid rgba(180,130,80,.25);border-radius:30px;position:relative;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 40px rgba(180,120,60,.15),inset 0 1px 0 rgba(255,255,255,.05)}
+main::before{content:'☕';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:2em}
+.brand,.subtitle{text-align:center;color:#d4a574}.brand{letter-spacing:.13em;font-size:.85rem}.subtitle{font-style:italic}
+h1{font-size:1.85rem;margin:.6rem 0;text-align:center;color:#e8c48a;background:linear-gradient(135deg,#e8c48a,#c68b3c,#e8c48a);background-clip:text;-webkit-text-fill-color:transparent}p{line-height:1.45}
 button,a,input,select,textarea{font:inherit}
-a.button,button{display:block;width:100%;padding:.85em;text-align:left;background:#236649;color:white;border:1px solid #236649;border-radius:12px;margin:9px 0;text-decoration:none;cursor:pointer}
-button.secondary{background:white;color:#236649}
+a.button,button{display:block;width:100%;min-height:48px;padding:12px 16px;text-align:center;background:linear-gradient(135deg,#8b4513,#a0522d,#8b4513);color:#f5e6d3;border:1px solid transparent;border-radius:30px;margin:10px 0;text-decoration:none;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+button.secondary{background:rgba(20,10,2,.5);color:#e8c48a;border:1px solid rgba(180,130,80,.45);box-shadow:none}
 label{display:block;font-weight:650;margin:14px 0}
-input,select,textarea{width:100%;margin-top:5px;border:1px solid #789488;border-radius:8px;padding:10px;color:inherit;background:white}
-.note{background:#edf4ef;padding:11px;border-radius:9px;color:#284638}
-.notice{background:#fff4d9;color:#533908;padding:10px;border-radius:9px}
-[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #008663;outline-offset:2px}
-.dialog{background:#dbece0;border-radius:14px 14px 14px 4px;padding:12px;font-weight:700}.selection{background:#236649;color:white;border-radius:14px 14px 4px 14px;padding:11px;margin-left:15px}.links button{margin:10px 0}.next-prompt{padding:10px 0}.badge{font-size:.875rem}.btn-inline{min-height:44px}
+input,select,textarea{width:100%;margin-top:5px;border:1px solid rgba(180,130,80,.4);border-radius:20px;padding:12px;color:#f5e6d3;background:#24150b}
+.note,.dialog{background:rgba(0,0,0,.25);padding:11px;border-radius:15px;color:#e8c48a;border:1px dashed rgba(180,130,80,.3)}.dialog{font-weight:700}
+.notice{background:#331e10;color:#e8c48a;padding:10px;border-radius:15px;text-align:center;font-size:.88rem}
+.selection{background:#713a1a;color:#f5e6d3;border-radius:14px 14px 4px 14px;padding:11px;margin-left:15px}
+[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e8c48a;outline-offset:3px}
+@media(max-width:500px){main{padding:25px 18px;border-radius:24px}h1{font-size:1.6em}main::before{font-size:1.6em;top:-14px}}
 </style>
 </head>
 <body>
@@ -28,7 +31,7 @@ input,select,textarea{width:100%;margin-top:5px;border:1px solid #789488;border-
 <p id="machine-label" class="note" hidden></p>
 <section id="home">
 <h1>Чим можемо допомогти?</h1>
-<p>Поділіться враженням або повідомте про проблему.</p>
+<p class="subtitle">Поділіться враженням або повідомте про проблему.</p>
 <a id="review" class="button" href="https://bianchi-monitor.duckdns.org/review/" rel="noreferrer">Залишити відгук</a>
 <button id="open-request" type="button" class="secondary">Залишити звернення</button>
 <noscript><p>Щоб передати номер апарата з QR і відкрити звернення, увімкніть JavaScript та відскануйте код ще раз.</p></noscript>
